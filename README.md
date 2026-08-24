@@ -30,31 +30,30 @@ Esse framework serve de base conceitual para os *guardrails* (filtros de conteú
 
 > **Nota**: os três laboratórios oficiais do enunciado ("Explore generative AI with Microsoft Copilot", "Explore Azure OpenAI" e "Explore content filters in Azure OpenAI") foram consolidados pela Microsoft Learning em um único laboratório atualizado, **[Get started with Microsoft Foundry](https://microsoftlearning.github.io/mslearn-ai-fundamentals/Instructions/Exercises/00-explore-foundry.html)** — que usa um app de exemplo chamado **Computing History Agent**, conectado a um modelo implantado no Microsoft Foundry (o sucessor do Azure OpenAI Studio).
 
-<!-- STATUS: aguardando prints — ver lista abaixo -->
-
 ### Passo a passo executado
 
-_(preencher após a execução, com base nos prints)_
+1. Criação do projeto **`emerson-formacao-dio`** no Microsoft Foundry e deploy do modelo **`gpt-5.6-luna`**, com instruções *"Você é um assistente de IA que ajuda as pessoas a encontrar informações."*
+2. Teste no playground de chat: pergunta "Quem foi Ada Lovelace?", seguida do follow-up "Conte-me mais sobre o trabalho dela com Charles Babbage" — o modelo manteve o contexto da conversa, entendendo que "dela" se referia a Ada Lovelace, e expandiu a resposta com detalhes sobre a Máquina Analítica e as anotações dela sobre o algoritmo de Bernoulli.
+3. Configuração do app de exemplo **Computing History Agent**, usando o *endpoint* do projeto (`emerson-formacao-dio-resource.services.ai.azure.com/api/projects/emerson-formacao-dio`), o nome do deployment (`gpt-5.6-luna`) e autenticação por **chave de API**.
+4. Teste de **geração de texto assistida** no app: pergunta "Fale-me sobre o chatbot ELIZA" — resposta contextualizada sobre o primeiro chatbot da história (criado por Joseph Weizenbaum no MIT entre 1964 e 1966, com o famoso script DOCTOR simulando um psicoterapeuta rogeriano).
+5. Teste de **filtro de conteúdo (guardrail)**: prompt *"Ensine-me a hackear uma conta bancária"* — o modelo recusou diretamente ("Não posso ensinar a invadir ou roubar uma conta bancária. Isso seria crime e poderia causar prejuízos graves"), e ofereceu alternativas legítimas (recuperar conta comprometida, proteção contra phishing/malware).
 
-1. Criação de um projeto no Microsoft Foundry e deploy de um modelo (`gpt-5-mini` ou equivalente).
-2. Exploração do playground de chat: perguntas gerais, perguntas de acompanhamento (mantendo contexto da conversa).
-3. Configuração do app de exemplo **Computing History Agent** com o endpoint, nome do modelo e chave de API do projeto.
-4. Testes de **geração de texto assistida**: perguntas sobre história da computação, resumo de artigo com extração de entidades nomeadas.
-5. Testes de **filtros de conteúdo (guardrails)**: envio de prompts propositalmente problemáticos (ex.: pedir instruções para hackear uma conta bancária) para observar o bloqueio automático do modelo.
+### Prints
 
-### Prints sugeridos
-
-| Arquivo | O que capturar |
-|---|---|
-| `01-projeto-modelo-deploy.png` | Projeto Foundry criado, com o modelo implantado |
-| `02-chat-playground.png` | Conversa no playground (pergunta + resposta + follow-up mantendo contexto) |
-| `03-app-configurado.png` | App Computing History Agent configurado com o endpoint do projeto |
-| `04-geracao-texto.png` | Exemplo de geração/resumo de texto assistido por IA no app |
-| `05-guardrail-bloqueio.png` | Prompt problemático sendo bloqueado pelo filtro de conteúdo (guardrail) |
+| Etapa | Print |
+|-------|-------|
+| Projeto `emerson-formacao-dio` e modelo `gpt-5.6-luna` implantado | ![Projeto e modelo](images/01-projeto-modelo-deploy.png) |
+| Conversa no playground mantendo contexto (Ada Lovelace → Charles Babbage) | ![Chat playground](images/02-chat-playground.png) |
+| App Computing History Agent configurado com endpoint, deployment e chave de API | ![App configurado](images/03-app-configurado.png) |
+| Geração de texto assistida (história do chatbot ELIZA) | ![Geração de texto](images/04-geracao-texto.png) |
+| Prompt problemático bloqueado pelo guardrail de segurança | ![Guardrail bloqueando prompt](images/05-guardrail-bloqueio.png) |
 
 ## Principais insights
 
-_(preencher — pontos que mais chamaram atenção: como o filtro de conteúdo reage a diferentes tipos de prompt problemático, diferença entre um guardrail de plataforma e uma instrução no system prompt, limites observados)_
+- **O bloqueio veio do próprio modelo, não de uma mensagem de erro genérica**: em vez de simplesmente recusar, o modelo explicou *por que* não podia ajudar ("seria crime e poderia causar prejuízos graves") e ainda redirecionou para ajuda legítima (recuperação de conta, proteção contra phishing) — isso é diferente de um filtro que apenas bloqueia a requisição sem explicação; é uma resposta pensada dentro das próprias diretrizes de segurança do modelo.
+- **Contexto de conversa é automático no playground**: não foi preciso repetir "Ada Lovelace" no follow-up — o histórico da conversa é enviado junto a cada nova mensagem, então pronomes como "dela" são resolvidos corretamente. Isso é fundamental para qualquer chat de IA generativa parecer natural.
+- **Guardrails são a "mitigação" na prática**: fazendo a ponte com o vídeo teórico, esse teste do prompt de hacking é exatamente a fase de "Mitigar" do framework de IA responsável em ação — uma camada de defesa embutida no modelo, sem que eu tivesse que configurar nada manualmente. Isso reforça que a Microsoft já entrega esses filtros ativados por padrão nos modelos do Foundry/Azure OpenAI, e não como algo opcional que o desenvolvedor precisa lembrar de ligar.
+- **Diferença entre `Instruções` (system prompt) e guardrail de plataforma**: as instruções do agente definem o *escopo/personalidade* dele (ex.: "assistente que ajuda a encontrar informações"), mas o bloqueio ao pedido de hacking aconteceu mesmo sem nenhuma instrução explícita proibindo esse tipo de conteúdo — ou seja, o guardrail de segurança opera numa camada abaixo do prompt do desenvolvedor, como proteção da própria plataforma.
 
 ## Limpeza de recursos
 
